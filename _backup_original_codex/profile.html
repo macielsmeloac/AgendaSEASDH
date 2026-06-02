@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Meu Perfil — Agenda</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="top-header">
+      <img src="/cabeçalho (1).jpg" alt="Cabeçalho" id="header-img">
+    </header>
+
+    <main id="main">
+      <section class="card" style="max-width:720px;margin:8px auto;">
+        <h3>Meu Perfil</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label style="font-size:13px;color:var(--muted)">Nome</label>
+          <div style="display:flex;gap:8px">
+            <input id="firstName" placeholder="Nome" style="flex:1">
+            <input id="lastName" placeholder="Sobrenome" style="flex:1">
+          </div>
+
+          <label style="font-size:13px;color:var(--muted)">Departamento / Diretoria / Divisão</label>
+          <div style="display:flex;gap:8px">
+            <input id="department" placeholder="Departamento" style="flex:1">
+            <input id="division" placeholder="Diretoria / Divisão" style="flex:1">
+          </div>
+
+          <label style="font-size:13px;color:var(--muted)">Cargo</label>
+          <input id="position" placeholder="Cargo">
+
+          <label style="font-size:13px;color:var(--muted)">Email</label>
+          <input id="email" placeholder="Email" type="email">
+
+          <label style="font-size:13px;color:var(--muted)">Telefone</label>
+          <input id="phone" placeholder="Telefone" type="tel">
+
+
+
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="btn-back" style="background:#efefef;color:#000">Voltar</button>
+            <button id="btn-save" style="background:var(--accent);color:#fff">Salvar</button>
+          </div>
+          <div id="profile-msg" style="color:var(--muted);font-size:13px"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footer">
+      <small>Agenda — Secretaria de Assistência Social e Direitos Humanos</small>
+    </footer>
+  </div>
+
+  <script>
+    const LS_USERS = 'agenda_users_v1';
+    const LS_LAST = 'agenda_last_user';
+    function loadJSON(k, fallback){ try { return JSON.parse(localStorage.getItem(k)) || fallback } catch(e){ return fallback } }
+    function saveJSON(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+
+    const firstNameInput = document.getElementById('firstName');
+    const lastNameInput = document.getElementById('lastName');
+    const departmentInput = document.getElementById('department');
+    const divisionInput = document.getElementById('division');
+    const positionInput = document.getElementById('position');
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
+    const msg = document.getElementById('profile-msg');
+    const btnSave = document.getElementById('btn-save');
+    const btnBack = document.getElementById('btn-back');
+
+    // load current user from last session
+    const users = loadJSON(LS_USERS, []);
+    const lastId = localStorage.getItem(LS_LAST);
+    let current = users.find(u => u.id === lastId);
+    if(!current){
+      // if no last user, fallback to admin shown
+      current = users.find(u => u.username === 'admin') || users[0] || null;
+    }
+
+    if(!current){
+      msg.textContent = 'Nenhum usuário encontrado. Volte para a agenda.';
+      [firstNameInput,lastNameInput,departmentInput,divisionInput,positionInput,emailInput,phoneInput,pwInput,pwcInput,btnSave].forEach(el=>{ if(el) el.disabled = true; });
+    } else {
+      // populate fields from user profile if present
+      const p = current.profile || {};
+      firstNameInput.value = p.firstName || (current.displayName ? current.displayName.split(' ')[0] : '') || '';
+      lastNameInput.value = p.lastName || (current.displayName ? current.displayName.split(' ').slice(1).join(' ') : '') || '';
+      departmentInput.value = p.department || '';
+      divisionInput.value = p.division || '';
+      positionInput.value = p.position || '';
+      emailInput.value = p.email || '';
+      phoneInput.value = p.phone || '';
+    }
+
+    btnBack.addEventListener('click', ()=> { history.back(); });
+
+    btnSave.addEventListener('click', ()=>{
+      if(!current) return;
+      const firstName = firstNameInput.value.trim();
+      const lastName = lastNameInput.value.trim();
+      const department = departmentInput.value.trim();
+      const division = divisionInput.value.trim();
+      const position = positionInput.value.trim();
+      const email = emailInput.value.trim();
+      const phone = phoneInput.value.trim();
+      // all profile fields required
+      if(!firstName || !lastName || !department || !division || !position || !email || !phone){
+        msg.textContent = 'Todos os campos do perfil são obrigatórios';
+        return;
+      }
+
+      // update users array and persist
+      const idx = users.findIndex(u => u.id === current.id);
+      if(idx === -1){ msg.textContent = 'Usuário não encontrado'; return; }
+
+      users[idx].displayName = `${firstName} ${lastName}`;
+      users[idx].profile = { firstName, lastName, department, division, position, email, phone };
+      saveJSON(LS_USERS, users);
+      // update last user store
+      localStorage.setItem(LS_LAST, current.id);
+      msg.textContent = 'Perfil atualizado com sucesso';
+      // refresh a bit then navigate back
+      setTimeout(()=> { msg.textContent=''; }, 2500);
+    });
+  </script>
+</body>
+</html>

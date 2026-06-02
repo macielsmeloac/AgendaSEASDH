@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Agenda - Assistência Social</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "nipplejs": "https://esm.sh/nipplejs@0.9.0"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header id="top-header">
+      <img src="/cabeçalho (1).jpg" alt="Cabeçalho" id="header-img">
+    </header>
+
+    <main id="main">
+      <section id="login-panel" class="card">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="row" style="flex-direction:column;gap:8px">
+            <input id="username" placeholder="Usuário" autocomplete="username">
+            <input id="password" placeholder="Senha" type="password" autocomplete="current-password">
+          </div>
+
+          <div id="register-fields" style="display:flex;flex-direction:column;gap:8px">
+            <div class="row" style="display:flex;gap:8px">
+              <input id="firstName" placeholder="Nome" autocomplete="given-name" required>
+              <input id="lastName" placeholder="Sobrenome" autocomplete="family-name" required>
+            </div>
+            <div class="row" style="display:flex;gap:8px">
+              <input id="department" placeholder="Departamento" required>
+              <input id="division" placeholder="Diretoria / Divisão" required>
+            </div>
+            <div class="row" style="display:flex;gap:8px">
+              <input id="position" placeholder="Cargo" required>
+              <input id="email" placeholder="Email" type="email" autocomplete="email" required>
+            </div>
+            <div class="row" style="display:flex;gap:8px">
+              <input id="phone" placeholder="Telefone" type="tel" autocomplete="tel" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="btn-login">Entrar</button>
+          <button id="btn-register">Cadastrar</button>
+        </div>
+        <div id="login-hint">Admin padrão: admin / admin — Campos de cadastro são obrigatórios</div>
+      </section>
+
+      <section id="calendar-panel" class="card hidden" aria-hidden="true">
+        <div id="controls">
+          <div class="left">
+            <button id="prev-month" aria-label="Anterior">&lt;</button>
+            <div id="month-label"></div>
+            <button id="next-month" aria-label="Próximo">&gt;</button>
+            <div id="view-toggles" style="margin-left:10px;display:flex;gap:6px;align-items:center">
+              <button id="view-month" class="view-btn" aria-pressed="true">Mês</button>
+              <button id="view-week" class="view-btn" aria-pressed="false">Semana</button>
+              <button id="view-day" class="view-btn" aria-pressed="false">Dia</button>
+            </div>
+            <button id="btn-add-event" style="margin-left:10px;padding:8px;border-radius:8px;border:0;background:var(--accent);color:#fff;min-width:100px">Adicionar</button>
+          </div>
+          <div class="right">
+            <div id="user-info"></div>
+            <button id="btn-profile" title="Perfil">Perfil</button>
+            <button id="btn-history" title="Histórico">Histórico</button>
+            <button id="btn-admin" class="hidden">Painel Admin</button>
+            <button id="btn-logout">Sair</button>
+          </div>
+        </div>
+
+
+
+        <div id="admin-panel" class="card hidden" aria-hidden="true">
+          <h4>Painel de Administração</h4>
+          <div style="display:flex;gap:12px;flex-direction:column">
+            <div>
+              <strong>Usuários</strong>
+              <div id="admin-users" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+            </div>
+            <div>
+              <strong>Eventos</strong>
+              <div id="admin-events" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button id="admin-export">Exportar eventos (JSON)</button>
+              <button id="admin-clear-events" class="danger">Limpar todos eventos</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="calendar" role="grid" aria-label="Calendário mensal"></div>
+      </section>
+    </main>
+
+    <div id="modal" class="hidden" aria-hidden="true">
+      <div id="modal-card" class="card">
+        <h3 id="modal-title">Evento</h3>
+        <div id="day-events-list" style="display:none;max-height:320px;overflow:auto;"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="export-day-pdf" class="hidden" title="Baixar eventos da data">Baixar (PDF)</button>
+          <button id="edit-event" class="hidden" title="Editar evento">Editar</button>
+          <button id="close-detail" class="hidden" title="Fechar detalhes">✕</button>
+        </div>
+
+        <!-- Tag label placeholder: when viewing event details show etiqueta above the title -->
+        <div id="modal-event-tag-label" style="display:none;margin-bottom:6px"></div>
+
+        <input id="event-title" placeholder="Título do evento">
+        <textarea id="event-desc" placeholder="Informações" rows="3"></textarea>
+
+        <!-- Owner / scheduler info (readonly display) -->
+        <div id="event-owner-info" style="font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px;padding:4px 0">
+          <div><strong id="owner-name"></strong></div>
+          <div id="owner-department"></div>
+          <div id="owner-email"></div>
+        </div>
+
+        <div class="row">
+          <label style="display:flex;flex-direction:column;gap:6px;flex:1">
+            <span style="font-size:12px;color:var(--muted)">Data</span>
+            <input id="event-date" type="date">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;flex:1">
+            <span style="font-size:12px;color:var(--muted)">Hora</span>
+            <input id="event-time" type="time">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;flex:1">
+            <span style="font-size:12px;color:var(--muted)">Local</span>
+            <input id="event-location" placeholder="Local do evento" type="text">
+          </label>
+        </div>
+
+        <!-- tag selector kept in DOM but hidden; details view shows only requested fields -->
+        <div class="row" style="display:flex;gap:8px;align-items:center">
+          <button id="btn-tag-menu" style="padding:8px;border-radius:8px;border:0;background:var(--accent);color:#fff;min-width:100px">Etiqueta</button>
+          <select id="event-tag" style="flex:1;display:none"></select>
+          <!-- Palette for quick highlight color selection when creating/selecting etiquetas -->
+          <div id="tag-color-palette" aria-hidden="false" style="display:flex;gap:6px;align-items:center;margin-left:8px"></div>
+        </div>
+
+        <div class="row">
+          <button id="save-event">Salvar</button>
+          <button id="delete-event" class="danger hidden">Remover</button>
+          <button id="close-modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="profile-modal" class="hidden" aria-hidden="true">
+      <div id="profile-card" class="card">
+        <h3>Meu Perfil</h3>
+        <input id="profile-displayname" placeholder="Nome exibido">
+        <div class="row">
+          <button id="save-profile">Salvar</button>
+          <button id="close-profile">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- History modal: shows created and deleted events log -->
+    <div id="history-modal" class="hidden" aria-hidden="true">
+      <div id="history-card" class="card" style="max-width:720px">
+        <h3>Histórico de Eventos</h3>
+        <div id="history-list" style="max-height:60vh;overflow:auto;padding-top:6px"></div>
+        <div class="row" style="justify-content:flex-end">
+          <button id="history-close" style="background:#efefef;color:#000">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <footer id="footer">
+      <small>Agenda — Secretaria de Assistência Social e Direitos Humanos</small>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

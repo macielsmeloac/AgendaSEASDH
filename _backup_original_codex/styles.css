@@ -1,0 +1,242 @@
+:root{
+  --card-bg: rgba(255,255,255,0.92);
+  --accent: #2e7d32; /* green */
+  --muted: #666;
+  --danger: #c62828;
+  --glass: rgba(255,255,255,0.75);
+}
+
+/* Full viewport, background image from provided asset with transparency applied */
+html,body,#app{
+  height:100%;
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background-image: url('/plano de fundo para um calendario, com tema em assistencia social e direitos humanos.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  color:#111;
+}
+
+/* translucent overlay so content is legible */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background: rgba(255,255,255,0.25);
+  pointer-events:none;
+}
+
+/* Mobile-first single-screen layout */
+#top-header{
+  height:120px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0; /* remove inner padding so image fills the header */
+}
+#header-img{
+  height:100%;
+  width:100%;
+  max-width:none;
+  object-fit:cover; /* fill the header area while preserving aspect */
+  display:block;
+}
+
+#main{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:10px;
+  box-sizing:border-box;
+  height: calc(100% - 120px - 36px); /* header + footer */
+  align-items:center;
+}
+
+.card{
+  background:var(--card-bg);
+  border-radius:10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  padding:8px;
+  width:100%;
+  max-width:900px;
+  box-sizing:border-box;
+}
+
+/* Login panel compact */
+#login-panel {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:stretch;
+}
+#login-panel input{
+  padding:10px;
+  font-size:16px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  width:100%;
+  box-sizing:border-box;
+}
+#login-panel .row{
+  display:flex;
+  gap:8px;
+}
+#login-panel button{
+  flex:1;
+  padding:10px;
+  border-radius:8px;
+  border:0;
+  background:var(--accent);
+  color:#fff;
+  font-weight:600;
+}
+#login-hint{font-size:12px;color:var(--muted);text-align:center}
+
+/* Calendar panel */
+#calendar-panel{display:flex;flex-direction:column; gap:8px; height:100%;}
+#controls{display:flex;justify-content:space-between;align-items:center;}
+#controls .left{display:flex;align-items:center;gap:8px;}
+#controls button{background:var(--glass);border:1px solid rgba(0,0,0,0.06);padding:8px;border-radius:8px;min-width:44px}
+#month-label{font-weight:700;min-width:160px;text-align:center}
+#user-info{font-size:13px;color:var(--muted);margin-right:8px}
+
+/* Tags */
+#tags-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tags-list{display:flex;gap:6px;flex-wrap:wrap}
+.tag{
+  padding:6px 8px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,0.06);font-size:13px;display:flex;gap:6px;align-items:center
+}
+.tag .color-dot{width:12px;height:12px;border-radius:50%}
+#tag-actions{display:flex;gap:6px;align-items:center}
+#tag-actions input{padding:8px;border-radius:8px;border:1px solid #ddd;min-width:120px}
+#tag-actions button{padding:8px;border-radius:8px;border:0;background:var(--accent);color:#fff}
+
+/* Tag color palette (small swatches for quick selection) */
+#tag-color-palette{display:flex;gap:6px;align-items:center}
+.palette-swatch{
+  width:28px;height:20px;border-radius:6px;border:2px solid rgba(0,0,0,0.06);box-shadow:0 1px 2px rgba(0,0,0,0.06);cursor:pointer;flex:0 0 auto;
+}
+.palette-swatch.selected{outline:3px solid rgba(0,0,0,0.08);transform:translateY(-2px)}
+.palette-swatch[title]{position:relative}
+
+/* Admin panel */
+#btn-admin{padding:8px;border-radius:8px;border:0;background:#455a64;color:#fff;margin-right:6px;min-width:120px}
+#admin-panel{background:rgba(255,255,255,0.95);padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)}
+#admin-users .admin-row, #admin-events .admin-row{display:flex;justify-content:space-between;align-items:center;padding:6px;border-radius:6px;background:rgba(0,0,0,0.03)}
+#admin-users .admin-meta, #admin-events .admin-meta{display:flex;gap:8px;align-items:center}
+#admin-users button, #admin-events button{padding:6px 8px;border-radius:6px;border:0;background:#efefef}
+
+/* Calendar grid */
+#calendar{
+  display:grid;
+  grid-template-rows: auto 1fr;
+  gap:6px;
+  flex:1;
+  min-height:0;
+}
+.weekdays{
+  display:grid;
+  grid-template-columns: repeat(7,1fr);
+  gap:6px;
+  font-weight:700;
+  color:var(--muted);
+}
+.days{
+  display:grid;
+  grid-template-columns: repeat(7,1fr);
+  gap:6px;
+  align-items:start;
+  overflow:auto;
+  padding-bottom:6px;
+}
+.day{
+  min-height:88px;
+  background:rgba(255,255,255,0.82);
+  border-radius:8px;
+  padding:6px;
+  box-sizing:border-box;
+  font-size:13px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.day.other-month{opacity:0.5}
+.day .date-num{font-weight:700}
+.events{display:flex;flex-direction:column;gap:4px;overflow:auto;}
+.event-pill{
+  background:rgba(0,0,0,0.06);
+  padding:6px;
+  border-radius:8px;
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+  align-items:center;
+}
+.event-tag-dot{width:10px;height:10px;border-radius:50%}
+
+/* Modal */
+#modal, #profile-modal{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);
+}
+#modal.hidden, #profile-modal.hidden{display:none}
+#modal-card, #profile-card{width:92%;max-width:720px;display:flex;flex-direction:column;gap:8px}
+
+/* edit button placed at top-right of modal card */
+#modal-card{position:relative}
+#edit-event{
+  position:absolute;
+  top:8px;
+  right:8px;
+  background:var(--accent);
+  color:#fff;
+  border:0;
+  padding:6px 8px;
+  border-radius:6px;
+  font-size:13px;
+  min-width:64px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.12);
+}
+#edit-event.hidden{display:none!important}
+
+/* small close (X) for details-only modal at top-right, left of edit button */
+#close-detail{
+  position:absolute;
+  top:8px;
+  right:76px; /* sits left of edit button */
+  background:transparent;
+  border:0;
+  color:var(--muted);
+  font-size:18px;
+  line-height:1;
+  padding:4px 8px;
+  border-radius:6px;
+  cursor:pointer;
+}
+#close-detail:hover{background:rgba(0,0,0,0.04)}
+#close-detail.hidden{display:none!important}
+#modal-card input,#modal-card textarea,#modal-card select,#profile-card input{padding:8px;border-radius:8px;border:1px solid #ddd;width:100%;box-sizing:border-box}
+#modal-card .row,#profile-card .row{display:flex;gap:8px}
+
+/* footer */
+#footer{height:36px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+
+/* small helpers */
+.hidden{display:none!important}
+.danger{background:var(--danger);color:#fff;border:0}
+
+/* responsive tweaks for landscape */
+@media(min-width:720px){
+  #main{padding:18px}
+  .day{min-height:110px}
+}
+
+/* Slight tweak for week/day layouts */
+@media(min-width:480px){
+  .days { gap:8px; }
+  .day { min-height:120px; }
+}

@@ -1,0 +1,35 @@
+Para rodar o projeto no PowerShell:
+Abra o PowerShell.
+
+Entre na pasta do projeto:
+
+powershell
+
+
+
+cd "C:\Users\Trabalho\Downloads\agenda___assist_ncia_social_by_cozybear8136831 (1)"
+
+Ative o ambiente virtual:
+powershell
+
+
+
+.\.venv\Scripts\Activate.ps1
+
+Rode o servidor:
+powershell
+
+
+
+python app.py
+
+Abra no navegador:
+Adicionar ao chat
+http://127.0.0.1:5000/
+
+Se o PowerShell bloquear o ambiente virtual com erro de permissão, rode este comando uma vez:
+powershell
+
+
+
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned

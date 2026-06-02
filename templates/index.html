@@ -1,0 +1,185 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Agenda - Assistência Social</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div id="app-shell">
+    <header class="brand-header">
+      <img src="{{ url_for('static', filename='img/cabecalho.jpg') }}" alt="Governo do Acre, SEEL, SEASDH e SEMULHER">
+    </header>
+
+    <main class="page">
+      <section id="auth-view" class="auth-layout">
+        <div class="auth-copy">
+          <p class="eyebrow">Agenda integrada</p>
+          <h1>Organize atendimentos, reuniões e ações institucionais em um só lugar.</h1>
+          <p class="auth-summary">Calendário interno para equipes acompanharem compromissos, responsáveis, locais e histórico de alterações com mais clareza.</p>
+        </div>
+
+        <div class="panel auth-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">Acesso ao sistema</p>
+            <h2>Agenda Institucional</h2>
+            <p>Assistência Social e Direitos Humanos</p>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Acesso">
+            <button class="tab active" data-auth-tab="login" type="button">Entrar</button>
+            <button class="tab" data-auth-tab="register" type="button">Cadastrar</button>
+          </div>
+
+          <form id="login-form" class="form-grid auth-form">
+            <label>Usuário<input name="username" autocomplete="username" required></label>
+            <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="primary full" type="submit">Entrar</button>
+          </form>
+
+          <form id="register-form" class="form-grid auth-form hidden">
+            <div class="two-cols">
+              <label>Nome<input name="firstName" autocomplete="given-name" required></label>
+              <label>Sobrenome<input name="lastName" autocomplete="family-name" required></label>
+            </div>
+            <div class="two-cols">
+              <label>Usuário<input name="username" autocomplete="username" required></label>
+              <label>Senha<input name="password" type="password" autocomplete="new-password" required></label>
+            </div>
+            <div class="two-cols">
+              <label>Departamento<input name="department" required></label>
+              <label>Diretoria / Divisão<input name="division" required></label>
+            </div>
+            <div class="two-cols">
+              <label>Cargo<input name="position" required></label>
+              <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            </div>
+            <label>Telefone<input name="phone" type="tel" autocomplete="tel" required></label>
+            <button class="primary full" type="submit">Cadastrar</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="calendar-view" class="calendar-layout hidden" aria-hidden="true">
+        <div class="toolbar panel">
+          <div class="period-group">
+            <button id="prev-period" class="icon-btn" type="button" aria-label="Período anterior">‹</button>
+            <div class="period-stack">
+              <span class="eyebrow">Calendário</span>
+              <strong id="period-label"></strong>
+            </div>
+            <button id="next-period" class="icon-btn" type="button" aria-label="Próximo período">›</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Visualização">
+            <button class="segment active" data-view="month" type="button">Mês</button>
+            <button class="segment" data-view="week" type="button">Semana</button>
+            <button class="segment" data-view="day" type="button">Dia</button>
+          </div>
+
+          <div class="tag-filter">
+            <button id="tag-filter-toggle" class="ghost" type="button">Filtrar etiquetas</button>
+            <div id="tag-filter-menu" class="tag-filter-menu hidden"></div>
+          </div>
+
+          <div class="toolbar-actions">
+            <span id="current-user" class="user-chip"></span>
+            <button id="new-event" class="primary" type="button">Adicionar</button>
+            <button id="export-pdf" class="ghost" type="button">Exportar PDF</button>
+            <a class="ghost" href="/profile">Perfil</a>
+            <button id="history-button" class="ghost" type="button">Histórico</button>
+            <button id="admin-button" class="ghost hidden" type="button">Admin</button>
+            <button id="logout-button" class="danger-outline" type="button">Sair</button>
+          </div>
+        </div>
+
+        <div id="admin-panel" class="panel admin-panel hidden">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Administração</p>
+              <h2>Painel Administrativo</h2>
+            </div>
+            <button id="clear-events" class="danger" type="button">Limpar todos eventos</button>
+          </div>
+          <div class="admin-grid">
+            <section><h3>Usuários</h3><div id="admin-users" class="list"></div></section>
+            <section><h3>Eventos</h3><div id="admin-events" class="list"></div></section>
+            <section><h3>Etiquetas</h3><div id="admin-tags" class="list"></div></section>
+          </div>
+        </div>
+
+        <div id="calendar" class="panel calendar-panel" aria-label="Calendário"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">Agenda - Secretaria de Assistência Social e Direitos Humanos</footer>
+  </div>
+
+  <dialog id="event-dialog" class="dialog-card">
+    <form id="event-form" method="dialog" class="form-grid">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Compromisso</p>
+          <h2 id="event-dialog-title">Evento</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="button" data-close-dialog aria-label="Fechar">×</button>
+      </div>
+      <input name="id" type="hidden">
+      <label>Título<input name="title" required></label>
+      <label>Informações<textarea name="description" rows="4"></textarea></label>
+      <div class="three-cols">
+        <label>Data<input name="eventDate" type="date" required></label>
+        <label>Hora<input name="eventTime" type="time"></label>
+        <label>Local<input name="location"></label>
+      </div>
+      <div class="two-cols align-end">
+        <label>Etiqueta<select name="tagId"></select></label>
+        <button id="create-tag" class="ghost" type="button">Nova etiqueta</button>
+      </div>
+      <div id="tag-creator" class="tag-creator hidden">
+        <div class="two-cols">
+          <label>Nome da etiqueta<input id="new-tag-name" type="text" maxlength="48" placeholder="Ex.: Reunião externa"></label>
+          <label>Cor<input id="new-tag-color" type="color" value="#216b3a"></label>
+        </div>
+        <div class="actions-row right">
+          <button id="cancel-tag-creator" class="ghost" type="button">Cancelar</button>
+          <button id="save-tag" class="primary" type="button">Salvar etiqueta</button>
+        </div>
+      </div>
+      <div id="event-owner" class="owner-box"></div>
+      <div class="actions-row right">
+        <button id="delete-event" class="danger hidden" type="button">Remover</button>
+        <button id="edit-event" class="primary hidden" type="button">Editar</button>
+        <button class="ghost" type="button" data-close-dialog>Cancelar</button>
+        <button class="primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="day-dialog" class="dialog-card wide">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Agenda do dia</p>
+        <h2 id="day-title">Eventos</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close-day aria-label="Fechar">×</button>
+    </div>
+    <div id="day-events" class="list"></div>
+    <div class="actions-row right"><button id="print-day" class="primary" type="button">Exportar PDF</button></div>
+  </dialog>
+
+  <dialog id="history-dialog" class="dialog-card wide">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">Auditoria</p>
+        <h2>Histórico</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close-history aria-label="Fechar">×</button>
+    </div>
+    <div id="history-list" class="list"></div>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

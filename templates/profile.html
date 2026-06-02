@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Meu Perfil - Agenda</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div id="app-shell">
+    <header class="brand-header">
+      <img src="{{ url_for('static', filename='img/cabecalho.jpg') }}" alt="Governo do Acre, SEEL, SEASDH e SEMULHER">
+    </header>
+    <main class="page profile-page">
+      <section class="panel profile-panel">
+        <div class="panel-heading">
+          <p class="eyebrow">Dados do usuário</p>
+          <h1>Meu Perfil</h1>
+          <p>Mantenha suas informações institucionais atualizadas para identificação nos eventos.</p>
+        </div>
+        <form id="profile-form" class="form-grid">
+          <div class="two-cols">
+            <label>Nome<input name="firstName" required></label>
+            <label>Sobrenome<input name="lastName" required></label>
+          </div>
+          <div class="two-cols">
+            <label>Departamento<input name="department" required></label>
+            <label>Diretoria / Divisão<input name="division" required></label>
+          </div>
+          <div class="two-cols">
+            <label>Cargo<input name="position" required></label>
+            <label>Email<input name="email" type="email" required></label>
+          </div>
+          <label>Telefone<input name="phone" type="tel" required></label>
+          <div class="actions-row right">
+            <a href="/" class="ghost">Voltar</a>
+            <button class="primary" type="submit">Salvar</button>
+          </div>
+          <p id="profile-message" class="hint"></p>
+        </form>
+      </section>
+    </main>
+    <footer class="app-footer">Agenda - Secretaria de Assistência Social e Direitos Humanos</footer>
+  </div>
+  <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+</body>
+</html>
